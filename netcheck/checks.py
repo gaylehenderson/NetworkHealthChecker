@@ -1,6 +1,5 @@
 import socket
 from dataclasses import dataclass, field, asdict
-import platform
 import time
 import json
 import argparse
@@ -92,7 +91,7 @@ def main(argv=None):  #run checks
         dns = check_dns(entry["host"])
         for port in entry["ports"]:
             if dns.success:
-             results.append(check_port(entry["host"], port, args.timeout))
+                results.append(check_port(entry["host"], port, args.timeout))
             else:
                 results.append(PortCheck(entry["host"],port,0.0,"dns_error"))
 
