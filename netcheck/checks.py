@@ -88,7 +88,7 @@ def main(argv=None):  #run checks
         sys.exit(f"Error: {e}")
 
     results = [] #store port check results
-    for entry in load_hosts(args.hosts_file):
+    for entry in hosts:
         dns = check_dns(entry["host"])
         for port in entry["ports"]:
             if dns.success:
