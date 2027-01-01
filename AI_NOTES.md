@@ -1,10 +1,23 @@
-check_dns: asked the agent to help me implement an argument parser so the hostname does not have to be hardcoded (check_dns). I found that I can type in multiple arguments (hostnames) at that can be checked at once. After testing, I found that a successful dns check outputs four IP addresses for each hostname, 2 IPv4 and 2 IPv6 addresss. A faileddns check outputs an error message, saying that getaddrinfo failed
+# AI Notes
 
-check_port: I used Claude Code to help me interpret the output from the check_port function. The agent suggested that while the output looked valid, the number given by the latency in ms was implausible. This prompted me to move the latency_ms declaration inside the with, after the create_connection finishes.
-print(check_port("ecosia.org", 443, 3))   # should be open
-print(check_port("localhost", 1, 3))      # should be closed
-print(check_port("10.255.255.1", 80, 3))  # usually a timeout
+This file describes how I used Claude Code on this project: what went wrong, how it was caught, and what I changed. I was largely new to sockets, argparse, JSON and pytest, so I used the agent to explain concepts, review my code and help with debugging.
 
-for writing the report and creating the table: this section was the hardest for me becaude I'm not super familiar with JSON. This is where Claude Code really came in handy. I prompted the agent to help me understand the purpose of hte JSON file, and resturcture the argparse code in the checks.py file to take in any argument that the user inputs through the terminal. I also prompted it to help me load the file, save the results as a json file, and print a results table in the terminal.
+## Bugs and how they were caught
 
-unit tests: as i wrote each of the unit tests, i prompted the agent to check my logic and fill in any gaps or resolve errors. also prompted the agent to help me restructure the load_hosts method in checks.py to be able to handle misformed files. prompted agent to create main function in checks.py in order to be able to test exit codes
+### 1. Passing tests but needed to fix exit code
+The program always exited with 0 (success), even when a port was closed. `main()` returned the right number, but the last line of `checks.py` never passed it to `sys.exit()`. My tests missed this because they call `main()` directly and never run that last line. The agent had also missed it earlier, when it said the program worked after seeing only the table output. It found the bug later by running the real program against a closed port and checking the exit code. I changed the last line to `sys.exit(main())` and confirmed the fix with `echo $LASTEXITCODE`. 
+
+### 2. Latency that looked valid but was not
+My `check_port` function reported a latency of about 0.0003 ms. When I shared the output, the agent pointed out that the number was too small to be real. I was calculating the latency before the connection was made, so I moved the calculation inside the `with` block, after the connection succeeds. The test now uses a fake clock and expects 50 ms, because only checking for "more than 0" would have missed this bug.
+
+### 3. Overwritten timeout
+In my first version of `check_port`, I stored the start time in `timeout`, which replaced the value passed into the function. The agent caught this when reviewing my code, and I switched to a separate `start` variable.
+
+### 4. Tests that did not test what they claimed
+My closed and timeout tests defined fake errors but never used them. They installed a `MagicMock()` instead, which acts like a successful connection. Later, my exit code failure test also faked a DNS failure, so its "closed" port was never checked. The agent found both problems when reviewing my tests. I changed the tests to use the correct fakes and check for the exact status.
+
+### 5. Invalid ports were accepted
+My `is_valid_port` function passed its own test, but `load_hosts` still accepted port 70000. I found this when my `test_load_hosts_rejects_bad_port` test failed. I updated `load_hosts` to check every port and give a clear error.
+
+## Other ways I used the agent
+The JSON and report section was the hardest part for me. The agent explained what the JSON files were for and provided code to load the hosts, print the table and save the report. It also helped me replace the hardcoded hostname with command-line flags, provided the error handling in `load_hosts`, and suggested moving the main code into `main()` so that I could test the exit codes. For the unit tests, it gave me examples, and I used the same patterns to write others.
