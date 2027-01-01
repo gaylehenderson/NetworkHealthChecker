@@ -96,7 +96,7 @@ def test_exit_code_all_open(monkeypatch, tmp_path):
 def test_exit_code_failure(monkeypatch, tmp_path):
     hosts_file = tmp_path / "hosts.json"
     hosts_file.write_text('[{"host": "example.com", "ports": [443]}]')
-    monkeypatch.setattr(checks, "check_dns", lambda host: checks.DnsCheck(host, False))
+    monkeypatch.setattr(checks, "check_dns", lambda host: checks.DnsCheck(host, True))
     monkeypatch.setattr(checks, "check_port", lambda host, port, timeout: checks.PortCheck(host, port, 10.0, "closed"))
     
     code = checks.main(["--hosts-file", str(hosts_file), "--output", str(tmp_path / "report.json")])
