@@ -1,0 +1,26 @@
+[
+    {
+        "hostname": "ecosia.org",
+        "port": 443,
+        "latency_ms": 43.537900084629655,
+        "status": "open"
+    },
+    {
+        "hostname": "ecosia.org",
+        "port": 80,
+        "latency_ms": 47.91079997085035,
+        "status": "open"
+    },
+    {
+        "hostname": "github.com",
+        "port": 443,
+        "latency_ms": 54.91119995713234,
+        "status": "open"
+    },
+    {
+        "hostname": "github.com",
+        "port": 22,
+        "latency_ms": 135.09669993072748,
+        "status": "open"
+    }
+]

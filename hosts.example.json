@@ -1,0 +1,4 @@
+[
+    {"host": "ecosia.org", "ports": [443, 80]},
+    {"host": "github.com", "ports": [443, 22]}
+]
