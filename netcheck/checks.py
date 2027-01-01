@@ -105,4 +105,4 @@ def main(argv=None):  #run checks
         return 1
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
